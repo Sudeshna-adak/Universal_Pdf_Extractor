@@ -1,6 +1,6 @@
-// When the page is served by FastAPI itself (port 8000), use same-origin requests.
-// Otherwise (for example the page is served on port 5500), call the backend directly.
-const API_URL = window.location.port === "8000" ? "" : "http://127.0.0.1:8000";
+// When the page is served by FastAPI itself (localhost:8000 or a deployed site), use same-origin requests.
+// If the page is served separately on port 5500, call the backend directly.
+const API_URL = window.location.port === "5500" ? "http://127.0.0.1:8000" : "";
 const EXTRACT_ENDPOINT = `${API_URL}/universal-extractor/extract`;
 
 const pdfInput = document.getElementById("pdfInput");
@@ -279,7 +279,112 @@ function buildImage(item) {
 }
 
 
-// 11. Display extraction results
+// 11. Copy to clipboard helpers
+
+async function copyToClipboard(text) {
+
+    // Modern clipboard API (works on localhost and https)
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+    } catch {
+        // Falls through to the older method below
+    }
+
+    // Fallback for older browsers
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+
+    let copied = false;
+
+    try {
+        copied = document.execCommand("copy");
+    } catch {
+        copied = false;
+    }
+
+    area.remove();
+
+    return copied;
+}
+
+function createCopyButton(label, getText, className = "copy-button") {
+
+    const button = createElement("button", className, label);
+    button.type = "button";
+
+    let resetTimer = null;
+
+    function flash(message, state) {
+
+        button.textContent = message;
+        button.classList.remove("copied", "failed");
+
+        if (state) {
+            button.classList.add(state);
+        }
+
+        clearTimeout(resetTimer);
+
+        resetTimer = setTimeout(() => {
+            button.textContent = label;
+            button.classList.remove("copied", "failed");
+        }, 2000);
+    }
+
+    button.addEventListener("click", async () => {
+
+        const text = getText();
+
+        if (!text || !text.trim()) {
+            flash("Nothing to copy", "failed");
+            return;
+        }
+
+        const copied = await copyToClipboard(text);
+
+        if (copied) {
+            flash("Copied ✓", "copied");
+        } else {
+            flash("Copy failed", "failed");
+        }
+    });
+
+    return button;
+}
+
+// Converts a table to tab-separated text, so it pastes neatly into Excel or Google Sheets
+function tableToText(item) {
+
+    const columns = item.columns || [];
+    const rows = item.rows || [];
+
+    const lines = [columns.join("\t")];
+
+    rows.forEach(row => {
+
+        const cells = columns.map((column, columnIndex) => {
+
+            const value = Array.isArray(row) ? row[columnIndex] : row[column];
+
+            return String(value ?? "").replace(/[\t\r\n]+/g, " ");
+        });
+
+        lines.push(cells.join("\t"));
+    });
+
+    return lines.join("\n");
+}
+
+
+// 12. Display extraction results
 
 function displayResults(result) {
 
@@ -290,11 +395,31 @@ function displayResults(result) {
     resultSummary.textContent =
         `${result.filename || "Document"} | ${result.total_pages ?? "?"} pages | ${content.length} extracted items`;
 
+    // All extracted text blocks joined together for the "Copy All Text" button
+    const allText = content
+        .filter(item => item.type === "text" && item.content)
+        .map(item => item.content.trim())
+        .filter(Boolean)
+        .join("\n\n");
+
+    if (content.length > 0) {
+
+        const toolbar = createElement("div", "results-toolbar");
+
+        toolbar.appendChild(
+            createCopyButton("Copy All Text", () => allText, "copy-all-button")
+        );
+
+        resultsContainer.appendChild(toolbar);
+    }
+
     content.forEach((item, index) => {
 
         const card = createElement("div", "result-card");
 
-        card.appendChild(
+        const header = createElement("div", "card-header");
+
+        header.appendChild(
             createElement(
                 "h3",
                 "",
@@ -302,13 +427,23 @@ function displayResults(result) {
             )
         );
 
+        card.appendChild(header);
+
         if (item.type === "text") {
+
+            header.appendChild(
+                createCopyButton("Copy", () => item.content || "")
+            );
 
             card.appendChild(
                 createElement("pre", "result-text", item.content || "")
             );
 
         } else if (item.type === "table") {
+
+            header.appendChild(
+                createCopyButton("Copy Table", () => tableToText(item))
+            );
 
             card.appendChild(buildTable(item));
 
