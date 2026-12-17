@@ -1,4 +1,6 @@
-const API_URL = "http://127.0.0.1:8000";
+// When the page is served by FastAPI itself (port 8000), use same-origin requests.
+// Otherwise (for example the page is served on port 5500), call the backend directly.
+const API_URL = window.location.port === "8000" ? "" : "http://127.0.0.1:8000";
 const EXTRACT_ENDPOINT = `${API_URL}/universal-extractor/extract`;
 
 const pdfInput = document.getElementById("pdfInput");
@@ -157,7 +159,7 @@ extractButton.addEventListener("click", async () => {
         } catch (networkError) {
             throw new Error(
                 "Cannot connect to the backend. Make sure uvicorn is running " +
-                "and this page is opened from http://localhost:5500."
+                "and open this page from http://127.0.0.1:8000/app/index.htm"
             );
         }
 

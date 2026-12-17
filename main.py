@@ -6,7 +6,7 @@ from services.image_extractor import router as image_reader_router
 from routers.extractor import router as universal_extractor_router
 from fastapi.middleware.cors import CORSMiddleware
 
-
+from fastapi.staticfiles import StaticFiles
 
 
 
@@ -45,3 +45,4 @@ def home():
     return {
         "message": "Universal PDF Extractor API is running"
     }
+app.mount("/app", StaticFiles(directory="frontend", html=True), name="frontend")
