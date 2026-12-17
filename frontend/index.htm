@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPDF AI - Intelligent PDF Processing</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="#" class="logo">
+            <span class="logo-icon">✦</span>
+            SmartPDF <span>AI</span>
+        </a>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#tools">Tools</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <a href="#upload" class="nav-button">Get Started ↗</a>
+    </header>
+
+    <main>
+
+        <section class="hero" id="home">
+
+            <div class="hero-badge">
+                ✨ Intelligent Document Processing
+            </div>
+
+            <h1>
+                Your PDFs.<br>
+                <span>Smarter with AI.</span>
+            </h1>
+
+            <p class="hero-description">
+                Extract, analyze and understand your PDF documents
+                with powerful AI-powered tools. Everything in one place.
+            </p>
+
+            <div class="upload-card" id="upload">
+
+                <div class="upload-icon">↑</div>
+
+                <h2>Upload your PDF</h2>
+
+                <p>Drag and drop your document here or browse files</p>
+
+                <input
+                    type="file"
+                    id="pdfInput"
+                    accept=".pdf,application/pdf"
+                    hidden
+                >
+
+                <button class="upload-button" id="browseButton">
+                    Choose PDF File
+                </button>
+
+                <p class="file-info" id="fileInfo">
+                    PDF files only
+                </p>
+
+                <button class="extract-button" id="extractButton" disabled>
+                    Extract PDF →
+                </button>
+
+                <p class="status-message" id="statusMessage" role="status"></p>
+
+            </div>
+
+            <div class="hero-stats">
+                <div>
+                    <strong>Smart</strong>
+                    <span>Text Extraction</span>
+                </div>
+                <div>
+                    <strong>Advanced</strong>
+                    <span>OCR Processing</span>
+                </div>
+                <div>
+                    <strong>Structured</strong>
+                    <span>Table Extraction</span>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="tools-section" id="tools">
+
+            <div class="section-heading">
+                <span>OUR CAPABILITIES</span>
+                <h2>Everything your PDF needs.</h2>
+                <p>Powerful tools to make document processing easier.</p>
+            </div>
+
+            <div class="tools-grid">
+
+                <div class="tool-card">
+                    <div class="tool-icon">▤</div>
+                    <h3>Text Extractor</h3>
+                    <p>Extract readable text from digital PDF documents.</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">◉</div>
+                    <h3>Smart OCR</h3>
+                    <p>Recognize text from scanned PDF documents.</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">▦</div>
+                    <h3>Table Extractor</h3>
+                    <p>Extract structured tables with rows and columns.</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">▧</div>
+                    <h3>Image Extractor</h3>
+                    <p>Find and extract images embedded in PDFs.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="results-section" id="results" hidden>
+            <div class="section-heading">
+                <span>EXTRACTION RESULTS</span>
+                <h2>Your document results</h2>
+                <p id="resultSummary"></p>
+            </div>
+
+            <div id="resultsContainer"></div>
+        </section>
+
+        <section class="about-section" id="about">
+            <h2>Documents made simple.</h2>
+            <p>
+                SmartPDF AI brings text extraction, OCR, table processing
+                and document analysis together in one platform.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <a href="#" class="logo">
+            <span class="logo-icon">✦</span>
+            SmartPDF <span>AI</span>
+        </a>
+        <p>© 2026 SmartPDF AI. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
