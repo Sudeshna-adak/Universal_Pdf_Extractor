@@ -497,3 +497,393 @@ footer p {
     background: #2a1717;
     color: #ff7777;
 }
+/* ==========================================
+   OPTIONAL TRANSLATION PANEL
+========================================== */
+
+.translation-panel {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 30px;
+    background: #151422;
+    border: 1px solid #38304e;
+    border-radius: 18px;
+    box-shadow: 0 15px 60px #00000044;
+}
+
+.translation-heading {
+    margin-bottom: 25px;
+}
+
+.translation-heading h2 {
+    color: #ffffff;
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.translation-heading p,
+.translation-hint {
+    color: #aaa8bd;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.translation-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.translation-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.translation-field label {
+    color: #d7caff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.translation-select {
+    width: 100%;
+    padding: 13px 14px;
+    color: #ffffff;
+    background: #211e32;
+    border: 1px solid #51416f;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.translation-select:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px #a78bfa22;
+}
+
+.translation-select option {
+    color: #ffffff;
+    background: #211e32;
+}
+
+.translation-hint {
+    margin-top: 15px;
+}
+
+.translation-actions {
+    margin-top: 22px;
+}
+
+.translation-primary-button {
+    padding: 12px 22px;
+    color: #ffffff;
+    background: linear-gradient(90deg, #7853df, #a477f3);
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.translation-primary-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px #895cf866;
+}
+
+.translation-primary-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.translation-status {
+    margin-top: 15px;
+    color: #c5b5ff;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.translation-output {
+    margin-top: 25px;
+    padding: 20px;
+    background: #0e0d18;
+    border: 1px solid #38304e;
+    border-radius: 12px;
+}
+
+.translation-result-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.translated-result-text {
+    width: 100%;
+    max-height: 650px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #e4dff2;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.download-text-button {
+    margin-left: 8px;
+}
+
+@media (max-width: 600px) {
+
+    .translation-panel {
+        padding: 20px 16px;
+        margin: 25px 10px;
+    }
+
+    .translation-controls {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .translation-result-toolbar {
+        flex-direction: column;
+    }
+
+    .translation-result-toolbar button {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================================
+   SMARTPDF AI - PREMIUM RESULTS REDESIGN
+========================================== */
+
+.results-section {
+    width: 100%;
+    padding: 75px 7%;
+    background:
+        radial-gradient(ellipse at 50% 0%, #201634 0%, transparent 55%);
+}
+
+.results-section .section-heading {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto 35px;
+    text-align: center;
+}
+
+.results-section .section-heading span {
+    color: #b99aff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.results-section .section-heading h2 {
+    color: #ffffff;
+    font-size: clamp(28px, 3vw, 38px);
+    margin: 14px 0;
+}
+
+.results-section .section-heading p {
+    color: #aaa8bd;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+#resultsContainer {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Results toolbar */
+
+#resultsContainer .results-toolbar {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #151422;
+    border: 1px solid #302b42;
+    border-radius: 12px;
+}
+
+/* Extracted result cards */
+
+#resultsContainer .result-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 30px;
+    background: linear-gradient(145deg, #191727, #12111d);
+    border: 1px solid #363048;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px #00000025;
+}
+
+#resultsContainer .card-header {
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #302b42;
+}
+
+#resultsContainer .card-header h3 {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+#resultsContainer .result-text {
+    color: #e1ddeb;
+    font-size: 15px;
+    line-height: 2;
+    font-family: "Nirmala UI", "Inter", sans-serif;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Extracted tables */
+
+#resultsContainer .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#resultsContainer .result-table {
+    width: 100%;
+    min-width: 500px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Premium translation workspace */
+
+#resultsContainer .translation-panel {
+    width: 100%;
+    max-width: none;
+    margin: 5px 0 0;
+    padding: 35px;
+    background:
+        radial-gradient(ellipse at top right, #292044 0%, transparent 55%),
+        linear-gradient(145deg, #1c192b, #13121f);
+    border: 1px solid #59447d;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px #00000035;
+}
+
+.translation-heading {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #393149;
+}
+
+.translation-heading h2 {
+    font-size: 25px;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.translation-heading p {
+    max-width: 700px;
+    font-size: 14px;
+}
+
+.translation-controls {
+    margin-top: 25px;
+    gap: 24px;
+}
+
+.translation-field label {
+    font-size: 14px;
+    color: #d7caff;
+}
+
+.translation-select {
+    min-height: 52px;
+    padding: 14px 16px;
+    font-size: 15px;
+    border-radius: 10px;
+    background: #201d30;
+}
+
+.translation-hint {
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.translation-primary-button {
+    min-height: 46px;
+    padding: 13px 24px;
+    font-size: 14px;
+    border-radius: 10px;
+}
+
+.translation-output {
+    margin-top: 28px;
+    padding: 26px;
+    background: #100f19;
+    border: 1px solid #393149;
+    border-radius: 14px;
+}
+
+.translated-result-text {
+    font-family: "Nirmala UI", "Inter", sans-serif;
+    font-size: 16px;
+    line-height: 2;
+    color: #eee9f8;
+}
+
+.translation-result-toolbar {
+    padding-bottom: 17px;
+    border-bottom: 1px solid #302b42;
+}
+
+.download-text-button {
+    margin-left: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .results-section {
+        padding: 45px 16px;
+    }
+
+    #resultsContainer .result-card,
+    #resultsContainer .translation-panel {
+        padding: 20px;
+    }
+
+    #resultsContainer .results-toolbar {
+        justify-content: flex-start;
+    }
+
+    .translation-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .translation-result-toolbar {
+        flex-direction: column;
+    }
+
+    .translation-result-toolbar button {
+        width: 100%;
+    }
+}
+

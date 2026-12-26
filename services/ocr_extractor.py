@@ -8,7 +8,7 @@ from io import BytesIO
 from collections import defaultdict
 from statistics import median
 
-from pytesseract import Output
+from pytesseract import Output, TesseractNotFoundError
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
@@ -19,18 +19,21 @@ router = APIRouter(
 )
 
 
-# -----------------------------------------
-# 1. Tesseract Configuration
-# -----------------------------------------
+# =========================================
+# 1. TESSERACT CONFIGURATION
+# =========================================
 
 pytesseract.pytesseract.tesseract_cmd = (
     r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 )
 
+# Currently installed language models
+OCR_LANGUAGES = "eng+hin+ben+fra"
 
-# -----------------------------------------
-# 2. Convert PDF Page into Image
-# -----------------------------------------
+
+# =========================================
+# 2. CONVERT PDF PAGE INTO IMAGE
+# =========================================
 
 def convert_page_to_image(page):
 
@@ -46,15 +49,17 @@ def convert_page_to_image(page):
     return image
 
 
-# -----------------------------------------
-# 3. Preprocess Image
-# -----------------------------------------
+# =========================================
+# 3. IMAGE PREPROCESSING
+# =========================================
 
 def preprocess_image(image):
 
     image = image.convert("L")
 
-    image = ImageEnhance.Contrast(image).enhance(1.5)
+    image = ImageEnhance.Contrast(
+        image
+    ).enhance(1.5)
 
     image = image.filter(
         ImageFilter.SHARPEN
@@ -63,9 +68,9 @@ def preprocess_image(image):
     return image
 
 
-# -----------------------------------------
-# 4. Reconstruct OCR Layout
-# -----------------------------------------
+# =========================================
+# 4. RECONSTRUCT OCR LAYOUT
+# =========================================
 
 def reconstruct_ocr_layout(data):
 
@@ -73,7 +78,6 @@ def reconstruct_ocr_layout(data):
 
     count = len(data["text"])
 
-    # Group words belonging to the same OCR line
     for i in range(count):
 
         word = data["text"][i].strip()
@@ -82,7 +86,11 @@ def reconstruct_ocr_layout(data):
             continue
 
         try:
-            confidence = float(data["conf"][i])
+
+            confidence = float(
+                data["conf"][i]
+            )
+
         except (ValueError, TypeError):
             continue
 
@@ -99,18 +107,13 @@ def reconstruct_ocr_layout(data):
         grouped_lines[key].append({
 
             "text": word,
-
             "left": int(data["left"][i]),
-
             "top": int(data["top"][i]),
-
             "width": int(data["width"][i]),
-
             "height": int(data["height"][i])
 
         })
 
-    # Sort lines from top to bottom
     lines = []
 
     for words in grouped_lines.values():
@@ -131,9 +134,7 @@ def reconstruct_ocr_layout(data):
         lines.append({
 
             "words": words,
-
             "top": line_top,
-
             "bottom": line_bottom,
 
             "height": max(
@@ -144,13 +145,15 @@ def reconstruct_ocr_layout(data):
         })
 
     lines.sort(
-        key=lambda item: (item["top"], item["words"][0]["left"])
+        key=lambda item: (
+            item["top"],
+            item["words"][0]["left"]
+        )
     )
 
     if not lines:
         return ""
 
-    # Estimate normal line height
     average_height = median(
         [line["height"] for line in lines]
     )
@@ -180,7 +183,6 @@ def reconstruct_ocr_layout(data):
 
                 gap = word["left"] - previous_right
 
-                # Preserve large horizontal gaps
                 if gap > max(30, average_char_width * 3):
                     separator = "\t"
                 else:
@@ -194,10 +196,11 @@ def reconstruct_ocr_layout(data):
                 word["left"] + word["width"]
             )
 
-        # Detect paragraph spacing
         if previous_bottom is not None:
 
-            vertical_gap = line["top"] - previous_bottom
+            vertical_gap = (
+                line["top"] - previous_bottom
+            )
 
             if vertical_gap > average_height * 1.8:
                 result.append("")
@@ -209,9 +212,9 @@ def reconstruct_ocr_layout(data):
     return "\n".join(result).strip()
 
 
-# -----------------------------------------
-# 5. Extract Text Using OCR
-# -----------------------------------------
+# =========================================
+# 5. EXTRACT TEXT USING MULTILINGUAL OCR
+# =========================================
 
 def extract_text_with_ocr(image):
 
@@ -221,7 +224,7 @@ def extract_text_with_ocr(image):
 
         processed_image,
 
-        lang="eng",
+        lang=OCR_LANGUAGES,
 
         config="--oem 3 --psm 3",
 
@@ -234,17 +237,15 @@ def extract_text_with_ocr(image):
     return text
 
 
-# -----------------------------------------
-# 6. Clean Extracted Text
-# -----------------------------------------
+# =========================================
+# 6. CLEAN EXTRACTED TEXT
+# =========================================
 
 def clean_text(text):
 
-    # Normalize line endings
     text = text.replace("\r\n", "\n")
     text = text.replace("\r", "\n")
 
-    # Remove excessive spaces without removing line breaks
     lines = []
 
     for line in text.split("\n"):
@@ -259,7 +260,6 @@ def clean_text(text):
 
     text = "\n".join(lines)
 
-    # Keep maximum two consecutive line breaks
     text = re.sub(
         r"\n{3,}",
         "\n\n",
@@ -269,37 +269,131 @@ def clean_text(text):
     return text.strip()
 
 
-# -----------------------------------------
-# 7. Extract Text From PDF
-# -----------------------------------------
+# =========================================
+# 7. EXTRACT TEXT FROM EMBEDDED IMAGES
+# =========================================
+
+def extract_text_from_embedded_images(page):
+
+    extracted_images = []
+
+    # Find embedded images on the current page
+    images = page.get_images(full=True)
+
+    processed_xrefs = set()
+
+    for image_info in images:
+
+        xref = image_info[0]
+
+        # Avoid duplicate image processing
+        if xref in processed_xrefs:
+            continue
+
+        processed_xrefs.add(xref)
+
+        try:
+
+            # Extract original image from PDF
+            image_data = page.parent.extract_image(
+                xref
+            )
+
+            image_bytes = image_data["image"]
+
+            # Open image
+            image = Image.open(
+                BytesIO(image_bytes)
+            )
+
+            image.load()
+
+            # Convert image into RGB
+            image = image.convert("RGB")
+
+            # Extract text using OCR
+            image_text = extract_text_with_ocr(
+                image
+            )
+
+            image_text = clean_text(
+                image_text
+            )
+
+            extracted_images.append({
+
+                "image_xref": xref,
+
+                "extraction_status": (
+                    "text_found" if image_text
+                    else "no_text_found"
+                ),
+
+                "extracted_text": image_text
+
+            })
+
+        except Exception as error:
+
+            extracted_images.append({
+
+                "image_xref": xref,
+
+                "extraction_status": "failed",
+
+                "extracted_text": "",
+
+                "error": str(error)
+
+            })
+
+    return extracted_images
+
+
+# =========================================
+# 8. EXTRACT TEXT FROM PDF
+# =========================================
 
 def extract_pdf_content(document):
 
     all_pages = []
 
-    for page_number, page in enumerate(document, start=1):
+    for page_number, page in enumerate(
+        document,
+        start=1
+    ):
 
-        # First check for existing digital text
+        # Extract normal digital text
         digital_text = page.get_text(
             "text",
             sort=True
         ).strip()
 
+        embedded_image_text = []
+
         if len(digital_text) > 30:
 
+            # Digital PDF
             extracted_text = clean_text(
                 digital_text
             )
 
             method = "digital_text"
 
+            # Also OCR embedded images
+            embedded_image_text = (
+                extract_text_from_embedded_images(page)
+            )
+
         else:
 
-            # Use OCR for scanned or image-based pages
-            image = convert_page_to_image(page)
+            # Scanned or image-based PDF page
+            page_image = convert_page_to_image(
+                page
+            )
 
             extracted_text = extract_text_with_ocr(
-                image
+                page_image
             )
 
             extracted_text = clean_text(
@@ -314,23 +408,60 @@ def extract_pdf_content(document):
 
             "extraction_method": method,
 
-            "extracted_text": extracted_text
+            "extracted_text": extracted_text,
+
+            "embedded_image_text": embedded_image_text
 
         })
 
     return all_pages
 
 
-# -----------------------------------------
-# 8. OCR API Endpoint
-# -----------------------------------------
+# =========================================
+# 9. COMBINE ALL EXTRACTED TEXT
+# =========================================
+
+def combine_extracted_text(pages):
+
+    full_text_parts = []
+
+    for page in pages:
+
+        page_text = (
+            f"--- Page {page['page_number']} ---\n"
+            f"{page['extracted_text']}"
+        )
+
+        full_text_parts.append(page_text)
+
+        # Add embedded image OCR text
+        for image in page["embedded_image_text"]:
+
+            if image["extracted_text"]:
+
+                full_text_parts.append(
+
+                    "[Embedded Image Text]\n"
+                    + image["extracted_text"]
+
+                )
+
+    return "\n\n".join(full_text_parts)
+
+
+# =========================================
+# 10. OCR API ENDPOINT
+# =========================================
 
 @router.post("/extract")
 async def extract_scanned_pdf(
     file: UploadFile = File(...)
 ):
 
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
+    if (
+        not file.filename
+        or not file.filename.lower().endswith(".pdf")
+    ):
 
         raise HTTPException(
             status_code=400,
@@ -350,6 +481,7 @@ async def extract_scanned_pdf(
 
     try:
 
+        # Open PDF
         document = pymupdf.open(
             stream=pdf_data,
             filetype="pdf"
@@ -370,16 +502,13 @@ async def extract_scanned_pdf(
             )
 
         # Extract all pages
-        pages = extract_pdf_content(document)
+        pages = extract_pdf_content(
+            document
+        )
 
-        # Combine page text
-        full_text = "\n\n".join(
-
-            f"--- Page {page['page_number']} ---\n"
-            f"{page['extracted_text']}"
-
-            for page in pages
-
+        # Combine normal text and embedded image text
+        full_text = combine_extracted_text(
+            pages
         )
 
         return {
@@ -402,6 +531,13 @@ async def extract_scanned_pdf(
 
     except HTTPException:
         raise
+
+    except TesseractNotFoundError:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Tesseract OCR is not installed or its path is incorrect."
+        )
 
     except Exception as error:
 

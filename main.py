@@ -4,10 +4,11 @@ from services.ocr_extractor import router as ocr_reader_router
 from services.data_cleaner import router as data_cleaner_router
 from services.image_extractor import router as image_reader_router
 from routers.extractor import router as universal_extractor_router
+from routers.translation import router as translation_router
 from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi.staticfiles import StaticFiles
-
+# from routers import pdf_tools
 
 
 from fastapi import FastAPI
@@ -37,6 +38,8 @@ app.include_router(ocr_reader_router)
 app.include_router(data_cleaner_router)
 app.include_router(image_reader_router)
 app.include_router(universal_extractor_router)
+app.include_router(translation_router)
+# app.include_router(pdf_tools.router)
 
 
 

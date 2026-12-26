@@ -1,0 +1,397 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#090812">
+    <meta name="description" content="SmartPDF AI helps you extract, copy, translate and download content from digital, scanned and handwritten PDFs.">
+
+    <title>SmartPDF AI | Intelligent PDF Workspace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="premium.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="#home" class="logo">
+            <span class="logo-icon">
+                <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <path d="M20 2L25 15L38 20L25 25L20 38L15 25L2 20L15 15L20 2Z" fill="currentColor"/>
+                </svg>
+            </span>
+            SmartPDF <span>AI</span>
+        </a>
+
+        <nav aria-label="Main navigation">
+            <a href="#home">Home</a>
+            <a href="#tools">Features</a>
+            <a href="#workflow">How it works</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <a href="#upload" class="nav-button">
+            Get Started <span>&rarr;</span>
+        </a>
+    </header>
+
+
+    <main>
+
+        <!-- HERO -->
+
+        <section class="hero" id="home">
+
+            <div class="hero-inner">
+
+                <div class="hero-copy">
+
+                    <div class="hero-badge">
+                        <span class="badge-dot"></span>
+                        YOUR INTELLIGENT PDF WORKSPACE
+                    </div>
+
+                    <h1>
+                        Every PDF.<br>
+                        <span>One smarter</span><br>
+                        workspace.
+                    </h1>
+
+                    <p class="hero-description">
+                        Extract information, copy content and translate documents.
+                        Turn complex PDFs into useful information with AI-powered tools.
+                    </p>
+
+                    <div class="hero-features">
+                        <span>
+                            <span class="feature-check">&#10003;</span>
+                            Smart text extraction
+                        </span>
+
+                        <span>
+                            <span class="feature-check">&#10003;</span>
+                            Advanced OCR
+                        </span>
+
+                        <span>
+                            <span class="feature-check">&#10003;</span>
+                            Optional translation
+                        </span>
+                    </div>
+
+                    <a href="#upload" class="hero-cta">
+                        Start with your PDF
+                        <span>&rarr;</span>
+                    </a>
+
+                    <div class="hero-note">
+                        Digital PDFs &bull; Scanned documents &bull; Handwritten content
+                    </div>
+
+                </div>
+
+
+                <!-- UPLOAD WORKSPACE -->
+
+                <div class="upload-card" id="upload">
+
+                    <div class="upload-card-heading">
+
+                        <div class="upload-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M12 16V4"/>
+                                <path d="M7 9L12 4L17 9"/>
+                                <path d="M4 16V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V16"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <h2>Upload your document</h2>
+                            <p>Start by choosing a PDF file</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="upload-drop-content">
+
+                        <div class="upload-icon">
+                            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M19 8H38L51 21V52C51 54 49 56 47 56H19C16 56 14 54 14 52V12C14 10 16 8 19 8Z"/>
+                                <path d="M38 8V22H51"/>
+                                <path d="M32 44V29M26 35L32 29L38 35"/>
+                                <path d="M23 45H41"/>
+                            </svg>
+                        </div>
+
+                        <h3>Drop your PDF here</h3>
+
+                        <p>or choose a file from your device</p>
+
+                        <input
+                            type="file"
+                            id="pdfInput"
+                            accept=".pdf,application/pdf"
+                            hidden
+                        >
+
+                        <button class="upload-button" id="browseButton" type="button">
+                            Browse PDF Files
+                            <span>&rarr;</span>
+                        </button>
+
+                        <p class="file-info" id="fileInfo">
+                            PDF files only
+                        </p>
+
+                    </div>
+
+
+                    <div class="upload-divider">
+                        <span>READY WHEN YOU ARE</span>
+                    </div>
+
+                    <button class="extract-button" id="extractButton" type="button" disabled>
+                        Extract PDF <span>&rarr;</span>
+                    </button>
+
+                    <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+
+                    <div class="upload-footnote">
+                        Your original PDF stays unchanged.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- HERO STATS -->
+
+            <div class="hero-stats">
+
+                <div>
+                    <span class="stat-icon">01</span>
+                    <strong>Text Extraction</strong>
+                    <span>Digital PDF content</span>
+                </div>
+
+                <div>
+                    <span class="stat-icon">02</span>
+                    <strong>Smart OCR</strong>
+                    <span>Scanned and handwritten text</span>
+                </div>
+
+                <div>
+                    <span class="stat-icon">03</span>
+                    <strong>Multilingual</strong>
+                    <span>Optional document translation</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FEATURES -->
+
+        <section class="tools-section" id="tools">
+
+            <div class="section-heading">
+                <span>POWERFUL DOCUMENT TOOLS</span>
+                <h2>Everything your PDF needs.</h2>
+                <p>One workspace. Multiple ways to work with your documents.</p>
+            </div>
+
+
+            <div class="tools-grid">
+
+                <article class="tool-card">
+
+                    <div class="tool-card-top">
+                        <div class="tool-icon">TXT</div>
+                        <span class="tool-number">01</span>
+                    </div>
+
+                    <h3>Text Extraction</h3>
+
+                    <p>
+                        Extract readable text from digital PDFs and copy
+                        or download the extracted content.
+                    </p>
+
+                    <span class="tool-link">Explore extraction &rarr;</span>
+
+                </article>
+
+
+                <article class="tool-card">
+
+                    <div class="tool-card-top">
+                        <div class="tool-icon">OCR</div>
+                        <span class="tool-number">02</span>
+                    </div>
+
+                    <h3>Smart OCR</h3>
+
+                    <p>
+                        Recognize printed and handwritten content from
+                        scanned documents where supported.
+                    </p>
+
+                    <span class="tool-link">Discover OCR &rarr;</span>
+
+                </article>
+
+
+                <article class="tool-card">
+
+                    <div class="tool-card-top">
+                        <div class="tool-icon">TBL</div>
+                        <span class="tool-number">03</span>
+                    </div>
+
+                    <h3>Table Extraction</h3>
+
+                    <p>
+                        Extract structured table data with rows and columns
+                        for easier copying and reuse.
+                    </p>
+
+                    <span class="tool-link">Explore tables &rarr;</span>
+
+                </article>
+
+
+                <article class="tool-card">
+
+                    <div class="tool-card-top">
+                        <div class="tool-icon">LANG</div>
+                        <span class="tool-number">04</span>
+                    </div>
+
+                    <h3>Document Translation</h3>
+
+                    <p>
+                        Translate extracted document content into another
+                        supported language whenever you need it.
+                    </p>
+
+                    <span class="tool-link">Explore translation &rarr;</span>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- WORKFLOW -->
+
+        <section class="workflow-section" id="workflow">
+
+            <div class="section-heading">
+                <span>SIMPLE WORKFLOW</span>
+                <h2>From PDF to useful content.</h2>
+                <p>Use only the tools you need. Translation is always optional.</p>
+            </div>
+
+
+            <div class="workflow-grid">
+
+                <article class="workflow-card">
+                    <div class="workflow-number">01</div>
+                    <h3>Upload your PDF</h3>
+                    <p>Choose a digital, scanned or supported handwritten PDF.</p>
+                </article>
+
+                <article class="workflow-card">
+                    <div class="workflow-number">02</div>
+                    <h3>Extract and copy</h3>
+                    <p>View your extracted text and tables. Copy or download the results.</p>
+                </article>
+
+                <article class="workflow-card">
+                    <div class="workflow-number">03</div>
+                    <h3>Translate if needed</h3>
+                    <p>Select a target language, copy the translation or download a new PDF.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESULTS -->
+
+        <section class="results-section" id="results" hidden>
+
+            <div class="section-heading">
+                <span>YOUR DOCUMENT WORKSPACE</span>
+                <h2>Your extraction results.</h2>
+                <p id="resultSummary"></p>
+            </div>
+
+            <div id="resultsContainer"></div>
+
+        </section>
+
+
+        <!-- ABOUT / CTA -->
+
+        <section class="about-section" id="about">
+
+            <div class="about-inner">
+
+                <div class="about-label">BUILT FOR YOUR DOCUMENTS</div>
+
+                <h2>
+                    Less manual work.<br>
+                    <span>More possibilities.</span>
+                </h2>
+
+                <p>
+                    SmartPDF AI brings extraction, OCR, structured data
+                    and multilingual translation together in one workspace.
+                </p>
+
+                <a href="#upload" class="about-cta">
+                    Try SmartPDF AI <span>&rarr;</span>
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <a href="#home" class="logo">
+            <span class="logo-icon">
+                <svg viewBox="0 0 40 40" fill="none">
+                    <path d="M20 2L25 15L38 20L25 25L20 38L15 25L2 20L15 15L20 2Z" fill="currentColor"/>
+                </svg>
+            </span>
+            SmartPDF <span>AI</span>
+        </a>
+
+        <p>&copy; 2026 SmartPDF AI. All rights reserved.</p>
+
+        <a href="#home" class="footer-top">Back to top &uarr;</a>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+    <script src="translation.js"></script>
+
+</body>
+</html>

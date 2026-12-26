@@ -1,4 +1,4 @@
-// When the page is served by FastAPI itself (localhost:8000 or a deployed site), use same-origin requests.
+﻿// When the page is served by FastAPI itself (localhost:8000 or a deployed site), use same-origin requests.
 // If the page is served separately on port 5500, call the backend directly.
 const API_URL = window.location.port === "5500" ? "http://127.0.0.1:8000" : "";
 const EXTRACT_ENDPOINT = `${API_URL}/universal-extractor/extract`;
@@ -203,7 +203,7 @@ extractButton.addEventListener("click", async () => {
     } finally {
 
         extractButton.disabled = false;
-        extractButton.textContent = "Extract PDF →";
+        extractButton.textContent = "Extract PDF â†’";
 
     }
 
@@ -351,7 +351,7 @@ function createCopyButton(label, getText, className = "copy-button") {
         const copied = await copyToClipboard(text);
 
         if (copied) {
-            flash("Copied ✓", "copied");
+            flash("Copied âœ“", "copied");
         } else {
             flash("Copy failed", "failed");
         }
@@ -384,86 +384,484 @@ function tableToText(item) {
 }
 
 
-// 12. Display extraction results
+
+
+// 12. Display extraction results page-wise
 
 function displayResults(result) {
 
     resultsContainer.replaceChildren();
 
-    const content = result.content || [];
+    const rows = Array.isArray(result.row)
+        ? result.row
+        : [];
 
+    const contentItems = Array.isArray(result.content)
+        ? result.content
+        : [];
+
+    // Keep the existing document summary.
     resultSummary.textContent =
-        `${result.filename || "Document"} | ${result.total_pages ?? "?"} pages | ${content.length} extracted items`;
+        `${result.filename || "Document"} | ` +
+        `${result.total_pages ?? "?"} pages | ` +
+        `${rows.length} extracted rows`;
 
-    // All extracted text blocks joined together for the "Copy All Text" button
-    const allText = content
-        .filter(item => item.type === "text" && item.content)
-        .map(item => item.content.trim())
+
+    // =========================================
+    // 1. USE STRUCTURED CONTENT FOR PAGE-WISE VIEW
+    // =========================================
+
+    const supportedItems = contentItems.filter(item =>
+        item &&
+        typeof item === "object" &&
+        ["text", "table", "image"].includes(item.type)
+    );
+
+
+    if (supportedItems.length > 0) {
+
+        const pages = new Map();
+
+        // Group content using its original PDF page number.
+        supportedItems.forEach(item => {
+
+            const rawPageNumber = Number(item.page_number);
+
+            const pageNumber =
+                Number.isFinite(rawPageNumber) && rawPageNumber > 0
+                    ? Math.floor(rawPageNumber)
+                    : 1;
+
+            if (!pages.has(pageNumber)) {
+                pages.set(pageNumber, []);
+            }
+
+            pages.get(pageNumber).push(item);
+
+        });
+
+
+        // Maintain ascending PDF page order.
+        const orderedPages = [...pages.entries()]
+            .sort((a, b) => a[0] - b[0]);
+
+
+        // =========================================
+        // 2. PREPARE COPY ALL AND COPY TABLE
+        // =========================================
+
+        const allContentParts = [];
+        const allTableParts = [];
+
+        orderedPages.forEach(([pageNumber, pageItems]) => {
+
+            const pageContentParts = [];
+            let tableNumber = 0;
+
+            pageItems.forEach(item => {
+
+                if (item.type === "text") {
+
+                    const text = String(
+                        item.content || ""
+                    ).trim();
+
+                    if (text) {
+                        pageContentParts.push(text);
+                    }
+
+                }
+
+                else if (item.type === "table") {
+
+                    tableNumber++;
+
+                    const tableText = tableToText(item);
+
+                    if (tableText.trim()) {
+
+                        pageContentParts.push(tableText);
+
+                        allTableParts.push(
+                            `Page ${pageNumber} - Table ${tableNumber}\n` +
+                            tableText
+                        );
+
+                    }
+
+                }
+
+            });
+
+
+            if (pageContentParts.length > 0) {
+
+                allContentParts.push(
+                    `Page ${pageNumber}\n\n` +
+                    pageContentParts.join("\n\n")
+                );
+
+            }
+
+        });
+
+
+        // =========================================
+        // 3. GLOBAL RESULTS TOOLBAR
+        // =========================================
+
+        const toolbar = createElement(
+            "div",
+            "results-toolbar"
+        );
+
+        if (allContentParts.length > 0) {
+
+            toolbar.appendChild(
+                createCopyButton(
+                    "Copy All",
+                    () => allContentParts.join("\n\n"),
+                    "copy-all-button"
+                )
+            );
+
+        }
+
+
+        if (allTableParts.length > 0) {
+
+            toolbar.appendChild(
+                createCopyButton(
+                    "Copy Table",
+                    () => allTableParts.join("\n\n")
+                )
+            );
+
+        }
+
+
+        if (toolbar.children.length > 0) {
+
+            resultsContainer.appendChild(toolbar);
+
+        }
+
+
+        // =========================================
+        // 4. DISPLAY EACH PAGE
+        // =========================================
+
+        orderedPages.forEach(([pageNumber, pageItems]) => {
+
+            const pageCard = createElement(
+                "div",
+                "result-card"
+            );
+
+            const header = createElement(
+                "div",
+                "card-header"
+            );
+
+            header.appendChild(
+                createElement(
+                    "h3",
+                    "",
+                    `Page ${pageNumber}`
+                )
+            );
+
+
+            // Collect only this page's text.
+            const pageText = pageItems
+                .filter(item => item.type === "text")
+                .map(item => String(item.content || "").trim())
+                .filter(Boolean)
+                .join("\n\n");
+
+
+            if (pageText) {
+
+                header.appendChild(
+                    createCopyButton(
+                        "Copy Text",
+                        () => pageText
+                    )
+                );
+
+            }
+
+
+            pageCard.appendChild(header);
+
+
+            // =====================================
+            // 5. DISPLAY TEXT, TABLE AND IMAGE
+            //    IN THEIR ORIGINAL PAGE ORDER
+            // =====================================
+
+            let tableNumber = 0;
+            let imageNumber = 0;
+
+
+            pageItems.forEach(item => {
+
+
+                // TEXT
+                if (item.type === "text") {
+
+                    const text = String(
+                        item.content || ""
+                    ).trim();
+
+                    if (!text) return;
+
+                    pageCard.appendChild(
+                        createElement(
+                            "pre",
+                            "result-text",
+                            text
+                        )
+                    );
+
+                }
+
+
+                // TABLE
+                else if (item.type === "table") {
+
+                    tableNumber++;
+
+                    const tableBlock = createElement(
+                        "div",
+                        "page-table-block"
+                    );
+
+                    const tableHeader = createElement(
+                        "div",
+                        "card-header"
+                    );
+
+                    tableHeader.appendChild(
+                        createElement(
+                            "h3",
+                            "",
+                            `Table ${tableNumber}`
+                        )
+                    );
+
+                    tableHeader.appendChild(
+                        createCopyButton(
+                            "Copy Table",
+                            () => tableToText(item)
+                        )
+                    );
+
+                    tableBlock.appendChild(tableHeader);
+
+                    tableBlock.appendChild(
+                        buildTable(item)
+                    );
+
+                    pageCard.appendChild(tableBlock);
+
+                }
+
+
+                
+                // IMAGE - OPTIONAL PREVIEW
+                else if (item.type === "image") {
+
+                    imageNumber++;
+
+                    const imageBlock = createElement(
+                        "div",
+                        "page-image-block"
+                    );
+
+                    const preview = document.createElement("details");
+                    preview.className = "image-preview-details";
+
+                    const summary = document.createElement("summary");
+                    summary.textContent = `View Original Image ${imageNumber}`;
+
+                    preview.appendChild(summary);
+
+                    preview.appendChild(
+                        buildImage(item)
+                    );
+
+                    imageBlock.appendChild(preview);
+
+                    pageCard.appendChild(imageBlock);
+
+                }
+
+            });
+
+
+            resultsContainer.appendChild(pageCard);
+
+        });
+
+
+        return;
+
+    }
+
+
+    // =========================================
+    // 6. BACKWARD COMPATIBILITY
+    //    FALLBACK TO EXISTING result.row
+    // =========================================
+
+    const textRows = rows.filter(row =>
+        row &&
+        typeof row === "object" &&
+        Object.keys(row).length === 1 &&
+        Object.prototype.hasOwnProperty.call(row, "Text")
+    );
+
+
+    const tableRows = rows.filter(row =>
+        row &&
+        typeof row === "object" &&
+        !Array.isArray(row) &&
+        !Object.prototype.hasOwnProperty.call(row, "Text")
+    );
+
+
+    const columns = [
+        ...new Set(
+            tableRows.flatMap(row => Object.keys(row))
+        )
+    ];
+
+
+    const tableItem = {
+        columns,
+        rows: tableRows
+    };
+
+
+    const textContent = textRows
+        .map(row => String(row.Text || "").trim())
         .filter(Boolean)
         .join("\n\n");
 
-    if (content.length > 0) {
 
-        const toolbar = createElement("div", "results-toolbar");
+    const tableContent = tableRows.length
+        ? tableToText(tableItem)
+        : "";
+
+
+    const allText = [
+        textContent,
+        tableContent
+    ].filter(Boolean).join("\n\n");
+
+
+    if (rows.length > 0) {
+
+        const toolbar = createElement(
+            "div",
+            "results-toolbar"
+        );
 
         toolbar.appendChild(
-            createCopyButton("Copy All Text", () => allText, "copy-all-button")
+            createCopyButton(
+                "Copy All",
+                () => allText,
+                "copy-all-button"
+            )
         );
 
         resultsContainer.appendChild(toolbar);
+
     }
 
-    content.forEach((item, index) => {
 
-        const card = createElement("div", "result-card");
+    textRows.forEach((row, index) => {
 
-        const header = createElement("div", "card-header");
+        const card = createElement(
+            "div",
+            "result-card"
+        );
+
+        const header = createElement(
+            "div",
+            "card-header"
+        );
 
         header.appendChild(
             createElement(
                 "h3",
                 "",
-                `Page ${item.page_number || "?"} - ${item.type} #${index + 1}`
+                `Page ${index + 1}`
+            )
+        );
+
+        header.appendChild(
+            createCopyButton(
+                "Copy Text",
+                () => row.Text || ""
             )
         );
 
         card.appendChild(header);
 
-        if (item.type === "text") {
-
-            header.appendChild(
-                createCopyButton("Copy", () => item.content || "")
-            );
-
-            card.appendChild(
-                createElement("pre", "result-text", item.content || "")
-            );
-
-        } else if (item.type === "table") {
-
-            header.appendChild(
-                createCopyButton("Copy Table", () => tableToText(item))
-            );
-
-            card.appendChild(buildTable(item));
-
-        } else if (item.type === "image") {
-
-            card.appendChild(buildImage(item));
-
-        } else {
-
-            card.appendChild(
-                createElement("p", "result-text", "Unsupported content type.")
-            );
-
-        }
+        card.appendChild(
+            createElement(
+                "pre",
+                "result-text",
+                row.Text || ""
+            )
+        );
 
         resultsContainer.appendChild(card);
 
     });
 
-    if (content.length === 0) {
+
+    if (tableRows.length > 0) {
+
+        const card = createElement(
+            "div",
+            "result-card"
+        );
+
+        const header = createElement(
+            "div",
+            "card-header"
+        );
+
+        header.appendChild(
+            createElement(
+                "h3",
+                "",
+                "Extracted Table"
+            )
+        );
+
+        header.appendChild(
+            createCopyButton(
+                "Copy Table",
+                () => tableToText(tableItem)
+            )
+        );
+
+        card.appendChild(header);
+
+        card.appendChild(
+            buildTable(tableItem)
+        );
+
+        resultsContainer.appendChild(card);
+
+    }
+
+
+    if (rows.length === 0) {
 
         resultsContainer.appendChild(
             createElement(

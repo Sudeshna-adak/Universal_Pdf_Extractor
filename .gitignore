@@ -7,3 +7,17 @@ uploads/
 images/
 *.log
 extracted_images/
+
+# Translation virtual environment
+translation_env/
+
+# Large downloaded AI models
+models/
+
+# Generated translated PDFs
+translated_pdfs/
+
+# Local font files (keep locally, do not upload)
+translation_support/*.ttf
+translation_support/**/*.ttf
+
